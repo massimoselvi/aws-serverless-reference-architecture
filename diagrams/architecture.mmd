@@ -1,0 +1,10 @@
+flowchart LR
+  Client([Client]) --> APIGW[API Gateway]
+  APIGW --> Api[Lambda: API handler]
+  Api --> DB[(DynamoDB)]
+  Api -- publishes domain events --> Bus{{EventBridge bus}}
+  Bus -- rule --> Q1[SQS queue]
+  Q1 --> Worker[Lambda: worker]
+  Q1 -. failed messages .-> DLQ[SQS dead-letter queue]
+  Bus -- rule --> Notify[Lambda: notifier]
+  Worker --> DB
